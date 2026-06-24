@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>☢️ Grade 12 Advanced Physics - The Nucleus</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+        body.en-mode { font-family: 'Inter', sans-serif; }
+        .correct { background-color: #dcfce7 !important; border-color: #16a34a !important; }
+        .incorrect { background-color: #fee2e2 !important; border-color: #dc2626 !important; }
+        .math { font-family: 'Times New Roman', serif; letter-spacing: 0.5px; direction: ltr; display: inline-block; font-style: italic; }
+        .timer-warning { color: #dc2626 !important; animation: pulse 1s infinite; }
+        @keyframes pulse { 50% { opacity: 0.7; } }
+        @media print { .no-print { display: none !important; } }
+        .success-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-weight: bold; font-size: 0.875rem; }
+        .grade-excellent { background: #dcfce7; color: #166534; }
+        .grade-good { background: #fef3c7; color: #92400e; }
+        .grade-pass { background: #dbeafe; color: #1e40af; }
+        .grade-fail { background: #fee2e2; color: #991b1b; }
+        .lang-switch {
+            position: fixed; top: 16px; left: 16px; z-index: 100;
+            background: white; padding: 6px; border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15); display: flex; gap: 4px;
+            border: 2px solid #0d9488;
+        }
+        [dir="ltr"] .lang-switch { left: auto; right: 16px; }
+        .lang-btn {
+            padding: 6px 14px; border-radius: 20px; cursor: pointer; font-weight: bold;
+            transition: all 0.3s; border: none; font-size: 0.875rem;
+            background: transparent; color: #6b7280;
+        }
+        .lang-btn.active { background: #0d9488; color: white; box-shadow: 0 2px 6px rgba(13,148,136,0.4); }
+        .lang-btn:hover:not(.active) { background: #f0fdfa; color: #0d9488; }
+        .shuffle-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 p-4 md:p-8 min-h-screen">
+
+    <div class="lang-switch no-print">
+        <button class="lang-btn active" onclick="setLanguage('ar')" id="btn-ar">عربي</button>
+        <button class="lang-btn" onclick="setLanguage('en')" id="btn-en">EN</button>
+    </div>
+
+    <div id="timer-container" class="max-w-4xl mx-auto mb-4 text-center no-print">
+        <div class="bg-white p-4 rounded-xl shadow-md inline-block border-2 border-teal-100">
+            <span class="text-gray-600 ml-2" data-ar="⏱️ الوقت المتبقي:" data-en="⏱️ Time Remaining:">⏱️ الوقت المتبقي:</span>
+            <span id="timer" class="text-2xl font-bold text-teal-600 font-mono">60:00</span>
+            <span class="shuffle-badge" data-ar="🔀 أسئلة عشوائية" data-en="🔀 Random Questions">🔀 أسئلة عشوائية</span>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto mb-6 flex flex-wrap gap-3 justify-center no-print">
+        <button onclick="toggleAnswers()" class="bg-teal-600 hover:bg-teal-700 text-white px-5 py-2 rounded-lg font-medium transition shadow cursor-pointer" data-ar="👁️ إظهار / إخفاء الإجابات" data-en="👁️ Show / Hide Answers">👁️ إظهار / إخفاء الإجابات</button>
+        <button onclick="window.print()" class="bg-gray-800 hover:bg-gray-900 text-white px-5 py-2 rounded-lg font-medium transition shadow cursor-pointer" data-ar="🖨️ طباعة / PDF" data-en="🖨️ Print / PDF">🖨️ طباعة / PDF</button>
+        <button onclick="reshuffleExam()" class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-5 py-2 rounded-lg font-medium transition shadow cursor-pointer" data-ar="🔀 إعادة خلط الأسئلة" data-en="🔀 Reshuffle Questions">🔀 إعادة خلط الأسئلة</button>
+    </div>
+
+    <header class="max-w-4xl mx-auto bg-white p-6 rounded-xl shadow-md mb-8 border-r-4 border-teal-600">
+        <div class="text-center">
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-900 mb-2" data-ar="☢️ فيزياء الصف الثاني عشر متقدم - Inspire" data-en="☢️ Grade 12 Advanced Physics - Inspire">☢️ فيزياء الصف الثاني عشر متقدم - Inspire</h1>
+            <h2 class="text-lg text-teal-600 font-semibold" data-ar="الوحدة الثانية: النواة والبنية النووية" data-en="Unit 2: The Nucleus & Nuclear Structure">الوحدة الثانية: النواة والبنية النووية</h2>
+            <p class="text-sm text-gray-600 mt-2" data-ar="البروتونات، النيوترونات، النظائر، القوة النووية القوية، عيب الكتلة، وطاقة الربط" data-en="Protons, Neutrons, Isotopes, Strong Nuclear Force, Mass Defect & Binding Energy">البروتونات، النيوترونات، النظائر، القوة النووية القوية، عيب الكتلة، وطاقة الربط</p>
+            <p class="text-xs text-orange-600 mt-2 font-semibold" data-ar="⚠️ ملاحظة: يتم خلط ترتيب الأسئلة والخيارات تلقائياً مع كل تحديث للصفحة" data-en="⚠️ Note: Questions and options are randomly shuffled on every page refresh">⚠️ ملاحظة: يتم خلط ترتيب الأسئلة والخيارات تلقائياً مع كل تحديث للصفحة</p>
+        </div>
+        <div class="mt-4 flex flex-wrap justify-center gap-4 text-sm text-gray-600">
+            <span><span data-ar="📅 التاريخ:" data-en="📅 Date:">📅 التاريخ:</span> <input type="text" class="border-b border-gray-400 bg-transparent w-28 text-center"></span>
+            <span><span data-ar="👤 الاسم:" data-en="👤 Name:">👤 الاسم:</span> <input type="text" id="studentName" class="border-b border-gray-400 bg-transparent w-32 text-center" placeholder="Enter name"></span>
+            <span><span data-ar="🏫 الشعبة:" data-en="🏫 Class:">🏫 الشعبة:</span> <input type="text" id="studentClass" class="border-b border-gray-400 bg-transparent w-28 text-center" placeholder="Class"></span>
+            <span><span data-ar="⏱️ المدة: 60 دقيقة" data-en="⏱️ Duration: 60 min">⏱️ المدة: 60 دقيقة</span></span>
+            <span><span data-ar="📊 المجموع: 100 درجة" data-en="📊 Total: 100 pts">📊 المجموع: 100 درجة</span></span>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto space-y-8" id="exam-content"></main>
+
+    <div class="text-center no-print pb-8 mt-8">
+        <button onclick="gradeExam()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-lg px-10 py-4 rounded-xl font-bold shadow-xl transition transform hover:scale-105 cursor-pointer" data-ar="📝 تسليم وتصحيح الامتحان" data-en="📝 Submit & Grade Exam">📝 تسليم وتصحيح الامتحان</button>
+    </div>
+
+    <div id="results-panel" class="max-w-4xl mx-auto mt-8 bg-white p-8 rounded-2xl shadow-2xl border-t-4 border-emerald-500 hidden no-print">
+        <h2 class="text-3xl font-bold text-gray-900 mb-6 text-center" data-ar="📊 نتائج الامتحان" data-en="📊 Exam Results">📊 نتائج الامتحان</h2>
+        <div class="grid md:grid-cols-3 gap-4 mb-6">
+            <div class="bg-blue-50 p-4 rounded-xl text-center"><p data-ar="اسم الطالب" data-en="Student Name">اسم الطالب</p><p id="res-name" class="font-bold text-xl text-teal-700">-</p></div>
+            <div class="bg-purple-50 p-4 rounded-xl text-center"><p data-ar="التاريخ" data-en="Date">التاريخ</p><p id="res-date" class="font-bold text-xl text-purple-700">-</p></div>
+            <div class="bg-emerald-50 p-4 rounded-xl text-center"><p data-ar="المجموع" data-en="Score">المجموع</p><p id="res-total" class="font-bold text-3xl text-emerald-600">0 / 100</p></div>
+        </div>
+        <div class="text-center mb-6">
+            <span id="success-badge" class="success-badge grade-excellent">-</span>
+            <p id="success-percent" class="text-4xl font-bold text-emerald-600 mt-2">100%</p>
+            <p class="text-sm text-gray-500" data-ar="نسبة النجاح" data-en="Success Rate">نسبة النجاح</p>
+        </div>
+        <div class="bg-gray-50 p-6 rounded-xl mb-6">
+            <h3 class="font-bold text-lg mb-4 text-gray-800" data-ar="📈 تفصيل الأداء حسب القسم:" data-en="📈 Performance Breakdown:">📈 تفصيل الأداء حسب القسم:</h3>
+            <div class="space-y-3">
+                <div class="flex justify-between items-center"><span class="text-gray-700" data-ar="الجسيمات الأساسية وتركيب النواة" data-en="Fundamental Particles & Nuclear Structure">الجسيمات الأساسية وتركيب النواة</span><span id="sec1-score" class="font-bold text-teal-600">0/4</span></div>
+                <div class="flex justify-between items-center"><span class="text-gray-700" data-ar="كثافة النواة واكتشاف النيوترون" data-en="Nuclear Density & Neutron Discovery">كثافة النواة واكتشاف النيوترون</span><span id="sec2-score" class="font-bold text-teal-600">0/4</span></div>
+                <div class="flex justify-between items-center"><span class="text-gray-700" data-ar="النظائر والكتلة الذرية" data-en="Isotopes & Atomic Mass">النظائر والكتلة الذرية</span><span id="sec3-score" class="font-bold text-teal-600">0/4</span></div>
+                <div class="flex justify-between items-center"><span class="text-gray-700" data-ar="القوة النووية القوية" data-en="Strong Nuclear Force">القوة النووية القوية</span><span id="sec4-score" class="font-bold text-teal-600">0/4</span></div>
+                <div class="flex justify-between items-center"><span class="text-gray-700" data-ar="عيب الكتلة وطاقة الربط" data-en="Mass Defect & Binding Energy">عيب الكتلة وطاقة الربط</span><span id="sec5-score" class="font-bold text-teal-600">0/4</span></div>
+            </div>
+        </div>
+        <div class="text-center mb-6">
+            <button id="sendEmailBtn" onclick="sendResultsToEmail()" class="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white text-lg px-8 py-3 rounded-xl font-bold shadow-xl transition transform hover:scale-105 cursor-pointer" data-ar="📧 إرسال النتائج للمعلم" data-en="📧 Send Results to Teacher">📧 إرسال النتائج للمعلم</button>
+            <p id="emailStatus" class="text-sm mt-2 text-center font-medium"></p>
+        </div>
+        <div class="flex gap-3 justify-center">
+            <button onclick="window.print()" class="bg-gray-700 text-white px-6 py-3 rounded-lg font-semibold" data-ar="🖨️ طباعة النتائج" data-en="🖨️ Print Results">🖨️ طباعة النتائج</button>
+        </div>
+    </div>
+
+    <footer class="max-w-4xl mx-auto mt-10 mb-8 text-center text-gray-500 text-sm no-print">
+        © <span data-ar="الفيزياء للصف 12 متقدم - Inspire | النواة" data-en="Grade 12 Advanced Physics - Inspire | The Nucleus">الفيزياء للصف 12 متقدم - Inspire | النواة</span> | Mr. Mohammed Hesham
+    </footer>
+
+<script>
+const originalExamData = {
+    sections: [
+        {
+            id: 'sec1',
+            title: { ar: '🔹 الجزء الأول: الجسيمات الأساسية وتركيب النواة', en: '🔹 Part 1: Fundamental Particles & Nuclear Structure' },
+            questions: [
+                { q: { ar: 'من اكتشف أن الذرة تحتوي على نواة صغيرة وكثيفة وموجبة الشحنة؟', en: 'Who discovered that the atom contains a tiny, dense, positively charged nucleus?' }, options: [{ ar: 'طومسون (Thomson)', en: 'Thomson' }, { ar: 'رذرفورد (Rutherford)', en: 'Rutherford' }, { ar: 'شادويك (Chadwick)', en: 'Chadwick' }, { ar: 'بور (Bohr)', en: 'Bohr' }], correct: 1, answer: { ar: 'رذرفورد 1911 من خلال تجربة رقاقة الذهب', en: 'Rutherford 1911 through the gold foil experiment' } },
+                { q: { ar: 'ما شحنة وكتلة البروتون؟', en: 'What is the charge and mass of a proton?' }, options: [{ ar: '<span class="math">+1e, 1.007276 amu</span>', en: '<span class="math">+1e, 1.007276 amu</span>' }, { ar: '<span class="math">0, 1.008665 amu</span>', en: '<span class="math">0, 1.008665 amu</span>' }, { ar: '<span class="math">-1e, 0.00055 amu</span>', en: '<span class="math">-1e, 0.00055 amu</span>' }, { ar: '<span class="math">+2e, 4 amu</span>', en: '<span class="math">+2e, 4 amu</span>' }], correct: 0, answer: { ar: 'البروتون: شحنة +1e، كتلة 1.007276 amu', en: 'Proton: charge +1e, mass 1.007276 amu' } },
+                { q: { ar: 'ما الذي يحدده العدد الذري (Z) للذرة؟', en: 'What does the atomic number (Z) of an atom determine?' }, options: [{ ar: 'عدد النيوترونات', en: 'Number of neutrons' }, { ar: 'الهوية الكيميائية للعنصر', en: 'Chemical identity of the element' }, { ar: 'الكتلة الذرية الكلية', en: 'Total atomic mass' }, { ar: 'عدد الإلكترونات فقط', en: 'Number of electrons only' }], correct: 1, answer: { ar: 'Z = عدد البروتونات، وهو يحدد هوية العنصر الكيميائية', en: 'Z = number of protons, which determines the chemical identity of the element' } },
+                { q: { ar: 'ما العلاقة بين العدد الكتلي (A) والعدد الذري (Z)؟', en: 'What is the relationship between mass number (A) and atomic number (Z)?' }, options: [{ ar: '<span class="math">A = Z</span>', en: '<span class="math">A = Z</span>' }, { ar: '<span class="math">A = Z + N</span> (حيث N عدد النيوترونات)', en: '<span class="math">A = Z + N</span> (where N is number of neutrons)' }, { ar: '<span class="math">A = Z - N</span>', en: '<span class="math">A = Z - N</span>' }, { ar: '<span class="math">A = 2Z</span>', en: '<span class="math">A = 2Z</span>' }], correct: 1, answer: { ar: 'A = Z + N، العدد الكتلي = البروتونات + النيوترونات', en: 'A = Z + N, mass number = protons + neutrons' } }
+            ]
+        },
+        {
+            id: 'sec2',
+            title: { ar: '🔹 الجزء الثاني: كثافة النواة واكتشاف النيوترون', en: '🔹 Part 2: Nuclear Density & Neutron Discovery' },
+            questions: [
+                { q: { ar: 'ما كثافة المادة النووية تقريباً؟', en: 'What is the density of nuclear material approximately?' }, options: [{ ar: '<span class="math">1.4 × 10¹⁴ kg/m³</span>', en: '<span class="math">1.4 × 10¹⁴ kg/m³</span>' }, { ar: '<span class="math">1.0 × 10³ kg/m³</span>', en: '<span class="math">1.0 × 10³ kg/m³</span>' }, { ar: '<span class="math">2.3 × 10⁷ kg/m³</span>', en: '<span class="math">2.3 × 10⁷ kg/m³</span>' }, { ar: '<span class="math">9.11 × 10⁻³¹ kg</span>', en: '<span class="math">9.11 × 10⁻³¹ kg</span>' }], correct: 0, answer: { ar: 'كثافة النواة: 1.4 × 10¹⁴ kg/m³ (مكافئ لمليار طن في 1 سم³)', en: 'Nuclear density: 1.4 × 10¹⁴ kg/m³ (equivalent to 1 billion tons in 1 cm³)' } },
+                { q: { ar: 'من اكتشف النيوترون ومتى؟', en: 'Who discovered the neutron and when?' }, options: [{ ar: 'رذرفورد 1911', en: 'Rutherford 1911' }, { ar: 'شادويك 1932', en: 'Chadwick 1932' }, { ar: 'أينشتاين 1905', en: 'Einstein 1905' }, { ar: 'بور 1913', en: 'Bohr 1913' }], correct: 1, answer: { ar: 'جيمس شادويك اكتشف النيوترون عام 1932', en: 'James Chadwick discovered the neutron in 1932' } },
+                { q: { ar: 'لماذا كان اكتشاف النيوترون ضرورياً؟', en: 'Why was the discovery of the neutron necessary?' }, options: [{ ar: 'لتفسير الشحنة السالبة', en: 'To explain negative charge' }, { ar: 'لأن البروتونات وحدها لا تفسر كتلة النواة الكاملة', en: 'Because protons alone cannot account for the full mass of the nucleus' }, { ar: 'لتفسير الإلكترونات', en: 'To explain electrons' }, { ar: 'لإثبات وجود الفراغ', en: 'To prove the existence of vacuum' }], correct: 1, answer: { ar: 'البروتونات كانت تفسر الشحنة فقط، لكن نصف الكتلة كان مفقوداً', en: 'Protons explained charge only, but half the mass was missing' } },
+                { q: { ar: 'ما شحنة النيوترون؟', en: 'What is the charge of a neutron?' }, options: [{ ar: '<span class="math">+1e</span>', en: '<span class="math">+1e</span>' }, { ar: '<span class="math">-1e</span>', en: '<span class="math">-1e</span>' }, { ar: '<span class="math">0</span> (متعادل)', en: '<span class="math">0</span> (neutral)' }, { ar: '<span class="math">+2e</span>', en: '<span class="math">+2e</span>' }], correct: 2, answer: { ar: 'النيوترون متعادل كهربائياً (شحنة = 0)', en: 'The neutron is electrically neutral (charge = 0)' } }
+            ]
+        },
+        {
+            id: 'sec3',
+            title: { ar: '🔹 الجزء الثالث: النظائر والكتلة الذرية', en: '🔹 Part 3: Isotopes & Atomic Mass' },
+            questions: [
+                { q: { ar: 'ما هي النظائر (Isotopes)؟', en: 'What are isotopes?' }, options: [{ ar: 'ذرات لها نفس عدد البروتونات ولكن أعداد نيوترونات مختلفة', en: 'Atoms with the same number of protons but different numbers of neutrons' }, { ar: 'ذرات لها نفس عدد النيوترونات', en: 'Atoms with the same number of neutrons' }, { ar: 'ذرات لها نفس الكتلة', en: 'Atoms with the same mass' }, { ar: 'ذرات مختلفة تماماً', en: 'Completely different atoms' }], correct: 0, answer: { ar: 'النظائر: نفس Z (نفس العنصر)، N مختلف، A مختلف', en: 'Isotopes: same Z (same element), different N, different A' } },
+                { q: { ar: 'لماذا الكتلة الذرية للكلور على الجدول الدوري هي 35.453 (عشرية)؟', en: 'Why is the atomic mass of chlorine on the periodic table 35.453 (decimal)?' }, options: [{ ar: 'لأن قياسها غير دقيق', en: 'Because its measurement is inaccurate' }, { ar: 'لأنها متوسط مرجح لكتل نظائرها الطبيعية (Cl-35 و Cl-37)', en: 'Because it is a weighted average of its naturally occurring isotopes (Cl-35 and Cl-37)' }, { ar: 'لأن كتلة البروتون غير ثابتة', en: 'Because the proton mass is not constant' }, { ar: 'لأنها تحتوي على إلكترونات إضافية', en: 'Because it contains extra electrons' }], correct: 1, answer: { ar: 'الكتلة العشرية = متوسط مرجح لكتل النظائر الطبيعية', en: 'Decimal mass = weighted average of naturally occurring isotope masses' } },
+                { q: { ar: 'نظير الهيليوم-3 (<span class="math">³He</span>) يحتوي على:', en: 'The isotope Helium-3 (<span class="math">³He</span>) contains:' }, options: [{ ar: '2 بروتون و 1 نيوترون', en: '2 protons and 1 neutron' }, { ar: '3 بروتونات و 0 نيوترون', en: '3 protons and 0 neutrons' }, { ar: '1 بروتون و 2 نيوترون', en: '1 proton and 2 neutrons' }, { ar: '2 بروتون و 2 نيوترون', en: '2 protons and 2 neutrons' }], correct: 0, answer: { ar: 'Z=2 (هيليوم)، A=3، إذن N = A-Z = 3-2 = 1 نيوترون', en: 'Z=2 (helium), A=3, so N = A-Z = 3-2 = 1 neutron' } },
+                { q: { ar: 'ماذا يحدث للهوية الكيميائية عند تغيير عدد النيوترونات في الذرة؟', en: 'What happens to the chemical identity when the number of neutrons in an atom is changed?' }, options: [{ ar: 'تتغير تماماً', en: 'It changes completely' }, { ar: 'تبقى كما هي (لأن Z لم يتغير)', en: 'It remains the same (because Z did not change)' }, { ar: 'يصبح العنصر مشعاً فقط', en: 'The element becomes radioactive only' }, { ar: 'يفقد العنصر شحنته', en: 'The element loses its charge' }], correct: 1, answer: { ar: 'الهوية الكيميائية تعتمد على Z (البروتونات) فقط، لا تتأثر بـ N', en: 'Chemical identity depends only on Z (protons), not affected by N' } }
+            ]
+        },
+        {
+            id: 'sec4',
+            title: { ar: '🔹 الجزء الرابع: القوة النووية القوية', en: '🔹 Part 4: Strong Nuclear Force' },
+            questions: [
+                { q: { ar: 'ما القوة التي تربط البروتونات والنيوترونات معاً داخل النواة؟', en: 'What force binds protons and neutrons together inside the nucleus?' }, options: [{ ar: 'القوة الكهرومغناطيسية', en: 'Electromagnetic force' }, { ar: 'القوة النووية القوية', en: 'Strong nuclear force' }, { ar: 'قوة الجاذبية', en: 'Gravitational force' }, { ar: 'القوة النووية الضعيفة', en: 'Weak nuclear force' }], correct: 1, answer: { ar: 'القوة النووية القوية هي التي تربط النوكليونات معاً', en: 'The strong nuclear force binds nucleons together' } },
+                { q: { ar: 'كم مرة تفوق القوة النووية القوية القوة الكهرومغناطيسية؟', en: 'How many times stronger is the strong nuclear force than the electromagnetic force?' }, options: [{ ar: '10 مرات', en: '10 times' }, { ar: '100 مرة', en: '100 times' }, { ar: 'أكثر من 137 مرة', en: 'More than 137 times' }, { ar: '1000 مرة', en: '1000 times' }], correct: 2, answer: { ar: 'القوة النووية القوية أقوى من 137 مرة من الكهرومغناطيسية', en: 'Strong nuclear force is more than 137 times stronger than electromagnetism' } },
+                { q: { ar: 'ما الخاصية المميزة لنطاق عمل القوة النووية القوية؟', en: 'What is the distinctive feature of the range of the strong nuclear force?' }, options: [{ ar: 'مدى لا نهائي', en: 'Infinite range' }, { ar: 'مدى قصير جداً (نطاق البروتون الواحد)', en: 'Extremely short range (one proton radius)' }, { ar: 'مدى متوسط مثل الجاذبية', en: 'Medium range like gravity' }, { ar: 'تعمل فقط داخل الإلكترون', en: 'Works only inside the electron' }], correct: 1, answer: { ar: 'المدى قصير جداً: حوالي 1.4 × 10⁻¹⁵ m (نصف قطر بروتون)', en: 'Extremely short range: about 1.4 × 10⁻¹⁵ m (one proton radius)' } },
+                { q: { ar: 'لماذا لا تنهار النواة على الرغم من التنافر الكهرومغناطيسي بين البروتونات؟', en: 'Why doesn\'t the nucleus collapse despite the electromagnetic repulsion between protons?' }, options: [{ ar: 'لأن البروتونات متعادلة', en: 'Because protons are neutral' }, { ar: 'لأن القوة النووية القوية تتغلب على التنافر الكهرومغناطيسي عند المدى القصير', en: 'Because the strong nuclear force overcomes electromagnetic repulsion at short range' }, { ar: 'لأن النيوترونات تلغي الشحنة', en: 'Because neutrons cancel the charge' }, { ar: 'لأن الجاذبية أقوى', en: 'Because gravity is stronger' }], correct: 1, answer: { ar: 'القوة القوية أقوى بكثير من التنافر الكهربائي عند مسافات نووية', en: 'Strong force is much stronger than electrical repulsion at nuclear distances' } }
+            ]
+        },
+        {
+            id: 'sec5',
+            title: { ar: '🔹 الجزء الخامس: عيب الكتلة وطاقة الربط', en: '🔹 Part 5: Mass Defect & Binding Energy' },
+            questions: [
+                { q: { ar: 'ما هو عيب الكتلة (Mass Defect)؟', en: 'What is the mass defect?' }, options: [{ ar: 'الكتلة المفقودة من الإلكترونات', en: 'Mass lost from electrons' }, { ar: 'الفرق بين مجموع كتل النوكليونات المنفردة وكتلة النواة المجمعة', en: 'The difference between the sum of individual nucleon masses and the assembled nucleus mass' }, { ar: 'كتلة النيوترونات فقط', en: 'Mass of neutrons only' }, { ar: 'كتلة البروتونات فقط', en: 'Mass of protons only' }], correct: 1, answer: { ar: 'عيب الكتلة: النواة المجمعة أخف من مجموع أجزائها المنفردة', en: 'Mass defect: assembled nucleus is lighter than the sum of its separate parts' } },
+                { q: { ar: 'ما المعادلة التي تحول عيب الكتلة إلى طاقة ربط؟', en: 'What equation converts mass defect into binding energy?' }, options: [{ ar: '<span class="math">E = mc²</span>', en: '<span class="math">E = mc²</span>' }, { ar: '<span class="math">E = hf</span>', en: '<span class="math">E = hf</span>' }, { ar: '<span class="math">E = mv²</span>', en: '<span class="math">E = mv²</span>' }, { ar: '<span class="math">E = mgh</span>', en: '<span class="math">E = mgh</span>' }], correct: 0, answer: { ar: 'معادلة أينشتاين: E = Δmc²', en: 'Einstein\'s equation: E = Δmc²' } },
+                { q: { ar: 'كم تساوي طاقة الربط لكل 1 وحدة كتلة ذرية (1 u)؟', en: 'How much is the binding energy per 1 atomic mass unit (1 u)?' }, options: [{ ar: '<span class="math">1 MeV</span>', en: '<span class="math">1 MeV</span>' }, { ar: '<span class="math">931.49 MeV</span>', en: '<span class="math">931.49 MeV</span>' }, { ar: '<span class="math">100 MeV</span>', en: '<span class="math">100 MeV</span>' }, { ar: '<span class="math">13.6 eV</span>', en: '<span class="math">13.6 eV</span>' }], correct: 1, answer: { ar: '1 u = 931.49 MeV من الطاقة', en: '1 u = 931.49 MeV of energy' } },
+                { q: { ar: 'أي عنصر يقع عند قمة منحنى الاستقرار (الأكثر استقراراً)؟', en: 'Which element sits at the peak of the stability curve (most stable)?' }, options: [{ ar: 'اليورانيوم (U)', en: 'Uranium (U)' }, { ar: 'الهيدروجين (H)', en: 'Hydrogen (H)' }, { ar: 'الحديد-56 (Fe-56)', en: 'Iron-56 (Fe-56)' }, { ar: 'الهيليوم (He)', en: 'Helium (He)' }], correct: 2, answer: { ar: 'الحديد-56 هو ذروة الاستقرار النووي - العناصر الأخف تندمج والأثقل تضمحل نحوه', en: 'Iron-56 is the peak of nuclear stability - lighter elements fuse, heavier decay toward it' } }
+            ]
+        }
+    ]
+};
+
+function shuffleArray(array) {
+    const arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+let examData;
+let correctAnswersMap = {};
+
+function prepareShuffledExam() {
+    examData = JSON.parse(JSON.stringify(originalExamData));
+    correctAnswersMap = {};
+    let globalIdx = 1;
+    
+    examData.sections.forEach((section) => {
+        section.questions = shuffleArray(section.questions);
+        section.questions.forEach((q) => {
+            const optionsWithCorrect = q.options.map((opt, idx) => ({
+                option: opt,
+                isCorrect: idx === q.correct
+            }));
+            const shuffledOptions = shuffleArray(optionsWithCorrect);
+            q.options = shuffledOptions.map(o => o.option);
+            const newCorrectIndex = shuffledOptions.findIndex(o => o.isCorrect);
+            q.correct = newCorrectIndex;
+            correctAnswersMap[globalIdx] = String.fromCharCode(97 + newCorrectIndex);
+            globalIdx++;
+        });
+    });
+    console.log('✅ تم خلط الأسئلة والخيارات بنجاح');
+}
+
+function reshuffleExam() {
+    prepareShuffledExam();
+    renderExam();
+    document.querySelectorAll('input[type="radio"]:checked').forEach(r => r.checked = false);
+    document.getElementById('results-panel').classList.add('hidden');
+    document.querySelectorAll('.correct, .incorrect').forEach(el => {
+        el.classList.remove('correct', 'incorrect');
+    });
+    alert(currentLang === 'ar' ? '🔀 تم إعادة خلط الأسئلة والخيارات بنجاح!' : '🔀 Questions and options have been reshuffled successfully!');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+let currentLang = 'ar';
+let timeRemaining = 3600;
+let timerInterval;
+
+function setLanguage(lang) {
+    currentLang = lang;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('btn-ar').classList.toggle('active', lang === 'ar');
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    document.body.classList.toggle('en-mode', lang === 'en');
+    document.querySelectorAll('[data-ar][data-en]').forEach(el => {
+        el.textContent = el.getAttribute(`data-${lang}`);
+    });
+    renderExam();
+}
+
+function renderExam() {
+    const container = document.getElementById('exam-content');
+    const labels = {
+        ar: { option: ['أ', 'ب', 'ج', 'د'], answer: '✅ الإجابة:' },
+        en: { option: ['A', 'B', 'C', 'D'], answer: '✅ Answer:' }
+    };
+    const lbl = labels[currentLang];
+    const isRTL = currentLang === 'ar';
+    let html = '';
+    let globalIdx = 1;
+
+    examData.sections.forEach((section) => {
+        html += `<section class="bg-white p-6 rounded-xl shadow-lg">
+            <h2 class="text-xl font-bold mb-4 text-teal-700">${section.title[currentLang]}</h2>
+            <ol class="space-y-4 text-sm">`;
+        section.questions.forEach((q) => {
+            const borderSide = isRTL ? 'border-r-4 pr-4' : 'border-l-4 pl-4';
+            html += `<li class="${borderSide} border-teal-500 py-2" id="q-${globalIdx}">
+                <strong>${globalIdx}.</strong> ${q.q[currentLang]}<br>`;
+            q.options.forEach((opt, oIdx) => {
+                const radioSide = isRTL ? 'mr-4 ml-2' : 'ml-4 mr-2';
+                html += `<label class="cursor-pointer block mt-1 ${isRTL ? 'mr-4' : 'ml-4'}">
+                    <input type="radio" name="q${globalIdx}" value="${String.fromCharCode(97 + oIdx)}" class="${radioSide}">
+                    ${lbl.option[oIdx]}) ${opt[currentLang]}
+                </label>`;
+            });
+            html += `<div class="answer-box text-green-700 mt-2 font-medium hidden">
+                ${lbl.answer} ${lbl.option[q.correct]}) ${q.options[q.correct][currentLang]} — ${q.answer[currentLang]}
+            </div></li>`;
+            globalIdx++;
+        });
+        html += `</ol></section>`;
+    });
+    container.innerHTML = html;
+}
+
+function startTimer() {
+    document.getElementById('timer-container').style.display = 'block';
+    timerInterval = setInterval(() => {
+        timeRemaining--;
+        const minutes = Math.floor(timeRemaining / 60);
+        const seconds = timeRemaining % 60;
+        const timerEl = document.getElementById('timer');
+        timerEl.textContent = `${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+        if (timeRemaining <= 300) timerEl.classList.add('timer-warning');
+        if (timeRemaining <= 0) {
+            clearInterval(timerInterval);
+            alert(currentLang === 'ar' ? "انتهى الوقت! سيتم تسليم الامتحان تلقائياً." : "Time's up!");
+            gradeExam();
+        }
+    }, 1000);
+}
+
+function toggleAnswers() {
+    document.querySelectorAll('.answer-box').forEach(el => el.classList.toggle('hidden'));
+}
+
+function gradeExam() {
+    let correctCount = 0;
+    let sec1=0, sec2=0, sec3=0, sec4=0, sec5=0;
+    for (let i = 1; i <= 20; i++) {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        const li = document.getElementById(`q-${i}`);
+        const correctAnswer = correctAnswersMap[i];
+        const isCorrect = selected && selected.value === correctAnswer;
+        if (isCorrect) {
+            correctCount++;
+            li.classList.add('correct');
+            li.classList.remove('incorrect');
+            if (i <= 4) sec1++;
+            else if (i <= 8) sec2++;
+            else if (i <= 12) sec3++;
+            else if (i <= 16) sec4++;
+            else sec5++;
+        } else {
+            li.classList.add('incorrect');
+            li.classList.remove('correct');
+        }
+    }
+    const score = (correctCount / 20) * 100;
+    const successRate = Math.round(score);
+    document.getElementById('res-total').textContent = `${Math.round(score)} / 100`;
+    document.getElementById('res-name').textContent = document.getElementById('studentName').value || (currentLang === 'ar' ? 'طالب' : 'Student');
+    document.getElementById('res-date').textContent = new Date().toLocaleDateString(currentLang === 'ar' ? 'ar-AE' : 'en-US');
+    document.getElementById('sec1-score').textContent = `${sec1}/4`;
+    document.getElementById('sec2-score').textContent = `${sec2}/4`;
+    document.getElementById('sec3-score').textContent = `${sec3}/4`;
+    document.getElementById('sec4-score').textContent = `${sec4}/4`;
+    document.getElementById('sec5-score').textContent = `${sec5}/4`;
+    const badge = document.getElementById('success-badge');
+    document.getElementById('success-percent').textContent = `${successRate}%`;
+    if (currentLang === 'ar') {
+        if (successRate >= 90) { badge.textContent = 'ممتاز'; badge.className = 'success-badge grade-excellent'; }
+        else if (successRate >= 75) { badge.textContent = 'جيد جداً'; badge.className = 'success-badge grade-good'; }
+        else if (successRate >= 50) { badge.textContent = 'جيد'; badge.className = 'success-badge grade-pass'; }
+        else { badge.textContent = 'يحتاج تحسين'; badge.className = 'success-badge grade-fail'; }
+    } else {
+        if (successRate >= 90) { badge.textContent = 'Excellent'; badge.className = 'success-badge grade-excellent'; }
+        else if (successRate >= 75) { badge.textContent = 'Very Good'; badge.className = 'success-badge grade-good'; }
+        else if (successRate >= 50) { badge.textContent = 'Good'; badge.className = 'success-badge grade-pass'; }
+        else { badge.textContent = 'Needs Improvement'; badge.className = 'success-badge grade-fail'; }
+    }
+    document.getElementById('results-panel').classList.remove('hidden');
+    document.getElementById('results-panel').scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('sendEmailBtn').classList.remove('hidden');
+}
+
+function sendResultsToEmail() {
+    const btn = document.getElementById('sendEmailBtn');
+    const status = document.getElementById('emailStatus');
+    btn.disabled = true;
+    btn.textContent = currentLang === 'ar' ? '⏳ جاري الإرسال...' : '⏳ Sending...';
+    const name = document.getElementById('studentName').value || 'N/A';
+    const studentClass = document.getElementById('studentClass').value || 'N/A';
+    const date = document.querySelector('input[type="text"]').value || new Date().toLocaleDateString();
+    const score = document.getElementById('res-total').textContent;
+    const successRate = document.getElementById('success-percent').textContent;
+    const badge = document.getElementById('success-badge').textContent;
+    const sectionNames = {
+        ar: ['الجسيمات الأساسية', 'كثافة النواة والنيوترون', 'النظائر والكتلة الذرية', 'القوة النووية القوية', 'عيب الكتلة وطاقة الربط'],
+        en: ['Fundamental Particles', 'Nuclear Density & Neutron', 'Isotopes & Atomic Mass', 'Strong Nuclear Force', 'Mass Defect & Binding Energy']
+    };
+    const currentSectionNames = sectionNames[currentLang];
+    let answersHTML = `<div style="font-family: 'Segoe UI', Tahoma, Arial, sans-serif; direction: ${currentLang === 'ar' ? 'rtl' : 'ltr'};">
+        <div style="background: linear-gradient(135deg, #dc2626, #f59e0b); color: white; padding: 20px; border-radius: 10px 10px 0 0; text-align: center;">
+            <h2 style="margin: 0; font-size: 22px;">☢️ ${currentLang === 'ar' ? 'نتيجة امتحان النواة' : 'The Nucleus Exam Result'}</h2>
+            <p style="margin: 5px 0 0 0; opacity: 0.9;">${currentLang === 'ar' ? 'الصف الثاني عشر متقدم - Inspire | الوحدة الثانية' : 'Grade 12 Advanced - Inspire | Unit 2'}</p>
+            <p style="margin: 5px 0 0 0; font-size: 12px; opacity: 0.8;">🔀 ${currentLang === 'ar' ? 'تم خلط الأسئلة تلقائياً' : 'Questions were randomly shuffled'}</p>
+        </div>
+        <div style="background: #fef2f2; padding: 15px; border: 1px solid #fecaca;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <tr><td style="padding: 8px; font-weight: bold; color: #991b1b;">${currentLang === 'ar' ? '👤 الاسم:' : '👤 Name:'}</td><td style="padding: 8px;">${name}</td>
+                <td style="padding: 8px; font-weight: bold; color: #991b1b;">${currentLang === 'ar' ? '🏫 الشعبة:' : '🏫 Class:'}</td><td style="padding: 8px;">${studentClass}</td></tr>
+                <tr><td style="padding: 8px; font-weight: bold; color: #991b1b;">${currentLang === 'ar' ? '📅 التاريخ:' : '📅 Date:'}</td><td style="padding: 8px;">${date}</td>
+                <td style="padding: 8px; font-weight: bold; color: #991b1b;">${currentLang === 'ar' ? '🏆 التقدير:' : '🏆 Grade:'}</td><td style="padding: 8px;">${badge}</td></tr>
+            </table>
+        </div>
+        <div style="background: white; padding: 20px; text-align: center; border-bottom: 2px solid #e5e7eb;">
+            <div style="display: inline-block; margin: 0 15px;"><div style="font-size: 32px; font-weight: bold; color: #dc2626;">${score}</div><div style="color: #6b7280; font-size: 13px;">${currentLang === 'ar' ? 'الدرجة الكلية' : 'Total Score'}</div></div>
+            <div style="display: inline-block; margin: 0 15px;"><div style="font-size: 32px; font-weight: bold; color: #059669;">${successRate}%</div><div style="color: #6b7280; font-size: 13px;">${currentLang === 'ar' ? 'نسبة النجاح' : 'Success Rate'}</div></div>
+        </div>
+        <h3 style="background: #f3f4f6; padding: 12px; margin: 0; color: #1f2937; border-bottom: 2px solid #d1d5db;">📝 ${currentLang === 'ar' ? 'تفاصيل الإجابات' : 'Answer Details'}</h3>
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+            <thead><tr style="background: #dc2626; color: white;">
+                <th style="padding: 10px; border: 1px solid #991b1b; width: 8%;">#</th>
+                <th style="padding: 10px; border: 1px solid #991b1b; width: 32%;">${currentLang === 'ar' ? 'القسم' : 'Section'}</th>
+                <th style="padding: 10px; border: 1px solid #991b1b; width: 15%;">${currentLang === 'ar' ? 'الإجابة' : 'Answer'}</th>
+                <th style="padding: 10px; border: 1px solid #991b1b; width: 15%;">${currentLang === 'ar' ? 'الصحيحة' : 'Correct'}</th>
+                <th style="padding: 10px; border: 1px solid #991b1b; width: 15%;">${currentLang === 'ar' ? 'النتيجة' : 'Status'}</th>
+            </tr></thead><tbody>`;
+    let sectionScores = [0, 0, 0, 0, 0];
+    let sectionTotals = [4, 4, 4, 4, 4];
+    for (let i = 1; i <= 20; i++) {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        const selectedValue = selected ? selected.value : '-';
+        const correctValue = correctAnswersMap[i];
+        const isCorrect = selectedValue === correctValue;
+        const sectionIndex = Math.floor((i - 1) / 4);
+        if (isCorrect) sectionScores[sectionIndex]++;
+        const rowBg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
+        const statusBg = isCorrect ? '#dcfce7' : '#fee2e2';
+        const statusColor = isCorrect ? '#166534' : '#991b1b';
+        const statusIcon = isCorrect ? '✅' : '❌';
+        const statusText = isCorrect ? (currentLang === 'ar' ? 'صحيح' : 'Correct') : (currentLang === 'ar' ? 'خطأ' : 'Wrong');
+        answersHTML += `<tr style="background: ${rowBg};">
+            <td style="padding: 8px; border: 1px solid #e5e7eb; text-align: center; font-weight: bold;">${i}</td>
+            <td style="padding: 8px; border: 1px solid #e5e7eb;">${currentSectionNames[sectionIndex]}</td>
+            <td style="padding: 8px; border: 1px solid #e5e7eb; text-align: center; font-weight: bold;">${selectedValue.toUpperCase()}</td>
+            <td style="padding: 8px; border: 1px solid #e5e7eb; text-align: center; font-weight: bold; color: #059669;">${correctValue.toUpperCase()}</td>
+            <td style="padding: 8px; border: 1px solid #e5e7eb; text-align: center; background: ${statusBg}; color: ${statusColor}; font-weight: bold;">${statusIcon} ${statusText}</td>
+        </tr>`;
+    }
+    answersHTML += `</tbody></table>
+        <h3 style="background: #f3f4f6; padding: 12px; margin: 0; color: #1f2937; border-bottom: 2px solid #d1d5db; border-top: 3px solid #dc2626;">📊 ${currentLang === 'ar' ? 'تفصيل الأداء' : 'Performance Breakdown'}</h3>
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+            <thead><tr style="background: #f59e0b; color: white;">
+                <th style="padding: 10px; border: 1px solid #d97706;">${currentLang === 'ar' ? 'القسم' : 'Section'}</th>
+                <th style="padding: 10px; border: 1px solid #d97706; width: 20%;">${currentLang === 'ar' ? 'النتيجة' : 'Score'}</th>
+                <th style="padding: 10px; border: 1px solid #d97706; width: 20%;">${currentLang === 'ar' ? 'النسبة' : 'Percentage'}</th>
+            </tr></thead><tbody>`;
+    for (let i = 0; i < 5; i++) {
+        const percentage = Math.round((sectionScores[i] / sectionTotals[i]) * 100);
+        const barColor = percentage >= 75 ? '#10b981' : percentage >= 50 ? '#f59e0b' : '#ef4444';
+        const rowBg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
+        answersHTML += `<tr style="background: ${rowBg};">
+            <td style="padding: 10px; border: 1px solid #e5e7eb; font-weight: 600;">${currentSectionNames[i]}</td>
+            <td style="padding: 10px; border: 1px solid #e5e7eb; text-align: center; font-weight: bold; color: #dc2626;">${sectionScores[i]} / ${sectionTotals[i]}</td>
+            <td style="padding: 10px; border: 1px solid #e5e7eb;">
+                <div style="background: #e5e7eb; border-radius: 10px; overflow: hidden; height: 20px; position: relative;">
+                    <div style="background: ${barColor}; width: ${percentage}%; height: 100%;"></div>
+                    <span style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 11px; font-weight: bold; color: #1f2937;">${percentage}%</span>
+                </div>
+            </td>
+        </tr>`;
+    }
+    answersHTML += `</tbody></table>
+        <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); padding: 15px; border-radius: 0 0 10px 10px; border-top: 2px solid #f59e0b;">
+            <p style="margin: 0; color: #78350f; text-align: center; font-size: 13px;">☢️ <strong>${currentLang === 'ar' ? 'ملاحظة:' : 'Note:'}</strong> ${currentLang === 'ar' ? 'تم إرسال هذا التقرير تلقائياً من منصة 4U التعليمية | Mr. Mohammed Hesham' : 'This report was automatically sent from 4U Educational Platform | Mr. Mohammed Hesham'}</p>
+        </div></div>`;
+    const templateParams = {
+        to_email: "mohammedhesham872@gmail.com",
+        student_name: name,
+        student_class: studentClass,
+        exam_date: date,
+        total_score: score,
+        success_rate: successRate,
+        grade: badge,
+        answers_table: answersHTML
+    };
+    emailjs.send("service_w15m64i", "template_5b0u2tq", templateParams)
+        .then(() => {
+            status.textContent = currentLang === 'ar' ? '✅ تم إرسال النتائج بنجاح!' : '✅ Results sent successfully!';
+            status.style.color = '#059669';
+            btn.textContent = currentLang === 'ar' ? '✓ تم الإرسال' : '✓ Sent';
+        })
+        .catch(err => {
+            status.textContent = currentLang === 'ar' ? '❌ فشل الإرسال' : '❌ Failed to send';
+            status.style.color = '#dc2626';
+            btn.disabled = false;
+            btn.textContent = currentLang === 'ar' ? '📧 إعادة المحاولة' : '📧 Retry Send';
+            console.error('EmailJS Error:', err);
+        });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    prepareShuffledExam();
+    renderExam();
+    startTimer();
+    console.log('🔀 تم خلط الأسئلة والخيارات عشوائياً!');
+});
+</script>
+</body>
+</html>
